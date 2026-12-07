@@ -42,13 +42,14 @@ Named from `rules/ux/README.md`, with what degrades in e-mail:
 
 - **`PageHeader`** — the header block: library name as text, then the `<h1>`. No logo file
   exists in the Design System, so the header is text only (survives images-off clients).
-- **`Badge` (warning)** — one badge, text `Due soon`, next to the `<h1>`. Text carries the
-  meaning, never the colour alone (rule 5).
 - **`DataTable`** — a static two-column table (`Title`, `Due date`), one row per item,
   `<th scope="col">` headers. In e-mail it cannot sort or paginate; rule 1 caps a member at
   3 open loans, so it never needs to.
 - **`Button`** — **not used**. No URL is defined and the requester said it is merely a
-  reminder, so there is no call to action. Open point in `hold-ux.md`.
+  reminder, so there is no call to action (confirmed in hold #6).
+- **`Badge`** — **not used**. The `Due soon` badge was dropped in hold #6: the subject line
+  already carries the urgency, so the header stays text. Nothing in the message is conveyed
+  by colour.
 - Not applicable: `FilterBar`, `TextField`, `Select`, `DatePicker`, `Modal`,
   `ConfirmDialog`, `Toast`, `Spinner`, `EmptyState` — all are interactive or in-app, and an
   e-mail has no interaction and no in-app feedback.
@@ -69,7 +70,7 @@ Both stay under 60 characters in the normal case, so mobile clients do not trunc
 **Body (S2; S1 uses the singular sentence and one row)**
 
 ```
-Community Library                                              [Due soon]
+Community Library
 
 {n} titles are due on {weekday} {d} {Month} {yyyy}
 
@@ -115,6 +116,8 @@ Community Library
 
 - Singular/plural is agreed with the count: `1 title is` / `2 titles are`, `item` /
   `items`.
+- The greeting uses the member's registered name. When the member has no name on record the
+  greeting falls back to a plain `Hello,` (confirmed in hold #6).
 - Titles are listed **alphabetically** so the same set always renders identically; no
   author, because a book has only a title (business rules, Concepts).
 - The due date appears in the subject, the preheader, the lead sentence and every row.
@@ -131,16 +134,22 @@ Community Library
 - The table has `<th scope="col">` on both columns; the lead sentence names the due date,
   so the table needs no separate caption.
 - Body text 16 px, line-height 1.5, system font stack (no web fonts, they are stripped).
-- Contrast AA on text and on the warning badge border and label; the badge is never the only
-  carrier of the due-soon meaning.
+- Contrast AA on all body and header text.
 - Single column, no fixed widths, no horizontal scroll at 320 px; short column labels keep
   the table readable on narrow screens.
-- Links, if the CTA open point is resolved with a link: descriptive text, underlined, not
-  colour-only.
+- No links in the message (no CTA, confirmed in hold #6), so nothing depends on link styling.
 - Legible at 200 % zoom; nothing conveyed by images, so nothing is lost with images off.
 - Subject under 60 characters; preheader repeats the due date for the inbox preview.
 
-## 6. Open points
+## 6. Decisions closed in hold #6
 
-All in `hold-ux.md`: renewal channel wording, absence of a call to action, sender display
-name, language, greeting by name, and the scenario count in the baton (13, not 14).
+Hold #6 (APPROVED, no other adjustments) settled every open point:
+
+- Renewal is channelled to the **library counter** — no phone number, no URL.
+- **No call-to-action** button or link.
+- Greeting uses the registered name, falling back to `Hello,`.
+- The no-reply notice and the rule 2 renewal condition are **kept**.
+- The `Due soon` badge is **dropped**; the subject line carries the urgency.
+
+UX stage complete. Nothing is left open for the Architect beyond how the send is triggered
+and rendered.
