@@ -26,6 +26,8 @@ proactive reminder so copies come back on time and renewals happen before the de
 - Before sending, the **current status of the loan is checked**: a returned loan is
   suppressed; a renewed loan is suppressed for the old due date and re-scheduled for the
   new one, even when the renewal happens after a reminder was already sent.
+- A renewal pushes the due date 14 days forward (rule 2). The reminder always follows the
+  current due date, including after a renewal.
 - **Suspended members still receive** reminders (they can hold open loans).
 - A member with another overdue loan still receives the reminder for the loan that is due.
 - A member without an e-mail address is silently ignored — no retry, no log, no alert.

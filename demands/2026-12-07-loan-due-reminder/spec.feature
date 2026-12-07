@@ -74,7 +74,7 @@ Feature: E-mail reminder two days before a loan is due
     When the reminder for 2026-01-07 is sent at 09:00 on Monday, 2026-01-05
     And the loan is renewed on Monday, 2026-01-05 after 09:00
     Then one reminder e-mail is sent for due date 2026-01-21
-    And its trigger date is Wednesday, 2026-01-19
+    And its trigger date is Monday, 2026-01-19
 
   # --- recipient status ---
 
