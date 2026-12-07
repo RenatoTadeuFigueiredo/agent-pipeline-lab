@@ -3,6 +3,10 @@
 Stage: architecture · Classification: **COMPLEX** (see `hold-architecture.md`)
 Spec: `spec.feature` · Context: `context.md` · UX: `ux.md` (copy signed off in hold #6)
 
+**Hold #7: APPROVED** by RenatoTadeuFigueiredo on 2026-12-07, no comments, no adjustments.
+The design below stands as proposed and the five assumptions of section 12 are confirmed with
+it. Status: READY FOR DEVELOPMENT.
+
 ## 1. Scope
 
 One new **outbound** flow: at 09:00 library local time, two calendar days before a due date
