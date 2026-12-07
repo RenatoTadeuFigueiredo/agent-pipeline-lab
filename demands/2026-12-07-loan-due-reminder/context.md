@@ -36,7 +36,7 @@ proactive reminder so copies come back on time and renewals happen before the de
 
 - Reminders after the due date (overdue notices) — only the two-days-before reminder.
 - Reminder for reservations/waiting lists.
-- Member opt-out or notification preferences.
+- Member opt-out or notification preferences — **out of scope for now, to be revisited**.
 - Delivery-failure handling (bounces, retries, librarian alerts).
 - E-mail template, layout and subject line — left to UX.
 - Time zone handling beyond "library local time".
@@ -49,4 +49,10 @@ proactive reminder so copies come back on time and renewals happen before the de
 
 **COMPLEX** — it introduces a business flow that does not exist in `rules/business/`
 (notification), touches personal data (member e-mail, rule 6) and has 14 scenarios.
-HOLD opened for role `business`.
+HOLD opened for role `business` in issue #5.
+
+## Hold outcome
+
+Issue #5 closed as **APPROVED** by RenatoTadeuFigueiredo on 2026-12-07, as specified:
+renewal semantics confirmed, silent skip for members without e-mail confirmed acceptable,
+opt-out deferred and recorded as out of scope. No adjustments.
