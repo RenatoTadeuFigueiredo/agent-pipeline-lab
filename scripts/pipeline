@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# Pipeline bookkeeping on GitHub and Git. See pipeline/protocol.md, section 4.
+set -euo pipefail
+export PATH="$HOME/.local/bin:$PATH"
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+cd "$REPO_DIR"
+KEYS="${PIPELINE_KEYS_DIR:-$HOME/lab/pipeline-keys}"
+if [[ -z "${GH_TOKEN:-}" && -f "$KEYS/github.env" ]]; then
+  GH_TOKEN="$(grep -m1 '^GH_TOKEN=' "$KEYS/github.env" | cut -d= -f2-)"; export GH_TOKEN
+fi
+STAGES="spec ux architecture ready-for-dev rejected"
+ROLES="business ux architecture"
+
+die() { echo "error: $*" >&2; exit 1; }
+need_id() { [[ "${1:-}" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}-[a-z0-9-]+$ ]] || die "demand id must look like YYYY-MM-DD-short-slug"; }
+demand_issue() { # prints the number of the demand issue for id $1
+  gh issue list --state all --label demand --search "\"[demand] $1\" in:title" --json number,title \
+    --jq "map(select(.title | startswith(\"[demand] $1\"))) | .[0].number // empty"
+}
+ensure_labels() {
+  local have; have="$(gh label list --limit 200 --json name --jq '.[].name')"
+  mk() { grep -qx "$1" <<<"$have" || gh label create "$1" --color "$2" --description "$3" >/dev/null; }
+  mk demand 1d76db "A demand going through the pipeline"
+  mk hold d93f0b "Waiting for a human decision; closing it releases the baton"
+  mk waiting-human fbca04 "The demand has an open hold"
+  for s in $STAGES; do mk "stage:$s" 0e8a16 "Pipeline stage"; done
+  for r in $ROLES; do mk "role:$r" 5319e7 "Human role responsible for the hold"; done
+}
+
+cmd="${1:-}"; shift || true
+case "$cmd" in
+  open)
+    need_id "${1:-}"; id="$1"; title="${2:-}"; [[ -n "$title" ]] || die "usage: pipeline open <id> \"<title>\""
+    n="$(demand_issue "$id")"
+    if [[ -z "$n" ]]; then
+      ensure_labels
+      mkdir -p "demands/$id"
+      url="$(gh issue create --title "[demand] $id — $title" --label demand --label stage:spec \
+        --body "Demand \`$id\`. Artifacts: \`demands/$id/\`. Status is tracked by the \`stage:*\` labels.")"
+      echo "demand issue opened: $url"
+    else
+      echo "demand issue already exists: #$n"
+    fi ;;
+  save)
+    need_id "${1:-}"; id="$1"; msg="${2:-}"; [[ -n "$msg" ]] || die "usage: pipeline save <id> \"<message>\""
+    [[ -d "demands/$id" ]] || die "demands/$id does not exist"
+    git add "demands/$id"
+    git diff --cached --quiet && { echo "nothing to save"; exit 0; }
+    git commit -q -m "demand($id): $msg"
+    git pull -q --rebase
+    git push -q
+    echo "saved and pushed: $(git log --oneline -1)" ;;
+  stage)
+    need_id "${1:-}"; id="$1"; st="${2:-}"
+    grep -qw -- "$st" <<<"$STAGES" || die "stage must be one of: $STAGES"
+    n="$(demand_issue "$id")"; [[ -n "$n" ]] || die "no demand issue for $id (run: pipeline open)"
+    rm_args=(); for s in $STAGES; do [[ "$s" != "$st" ]] && rm_args+=(--remove-label "stage:$s"); done
+    gh issue edit "$n" --add-label "stage:$st" "${rm_args[@]}" --remove-label waiting-human >/dev/null
+    [[ "$st" == rejected ]] && gh issue close "$n" --reason "not planned" >/dev/null
+    echo "demand #$n is now at stage:$st" ;;
+  hold)
+    need_id "${1:-}"; id="$1"; role="${2:-}"; file="${3:-}"
+    grep -qw -- "$role" <<<"$ROLES" || die "role must be one of: $ROLES"
+    [[ -f "$file" ]] || die "dossier file not found: $file"
+    n="$(demand_issue "$id")"; [[ -n "$n" ]] || die "no demand issue for $id (run: pipeline open)"
+    ensure_labels
+    varname="PIPELINE_OWNER_$(tr 'a-z' 'A-Z' <<<"$role")"
+    owner="${!varname:-${PIPELINE_OWNER:-@me}}"
+    { echo "Hold on demand #$n (\`$id\`), role **$role**."; echo
+      echo "**How to decide:** discuss and record the decision in comments, then close this issue."
+      echo "Close as *completed* to approve (comments may ask for adjustments). Close as *not planned* to reject."
+      echo; echo "---"; echo; cat "$file"; } > "/tmp/hold-$$.md"
+    url="$(gh issue create --title "[hold] $id — decision needed from $role owner" \
+      --label hold --label "role:$role" --assignee "$owner" --body-file "/tmp/hold-$$.md")"
+    rm -f "/tmp/hold-$$.md"
+    gh issue edit "$n" --add-label waiting-human >/dev/null
+    echo "hold opened: $url"
+    echo "Put this URL in your HOLD message, on the 'Issue:' line." ;;
+  hold-result)
+    n="${1:-}"; [[ "$n" =~ ^[0-9]+$ ]] || die "usage: pipeline hold-result <issue-number>"
+    gh issue view "$n" --json state,stateReason,title,assignees,comments --jq '
+      "title: \(.title)",
+      "state: \(.state)",
+      "decision: " + (if .state != "CLOSED" then "STILL OPEN - do not proceed"
+                      elif .stateReason == "NOT_PLANNED" then "REJECTED" else "APPROVED" end),
+      "comments:",
+      (.comments[] | select(.body | contains("pipeline-route") | not) | "  [\(.author.login)] \(.body)")' ;;
+  *)
+    sed -n '/^| Command/,/^$/p' pipeline/protocol.md; exit 1 ;;
+esac

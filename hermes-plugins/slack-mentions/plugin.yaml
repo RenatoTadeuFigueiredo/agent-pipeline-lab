@@ -1,0 +1,5 @@
+name: slack-mentions
+version: "1.0"
+description: Real Slack mentions on BATON, HOLD and QUESTION lines, and hold-to-thread routing
+provides_hooks:
+  - transform_llm_output

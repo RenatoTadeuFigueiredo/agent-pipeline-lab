@@ -1,0 +1,4 @@
+# agent	slack-handle	description   (tab separated; agent = folder under agents/)
+po	PO	Product Owner: turns business requests into Gherkin specifications
+ux	UX	UX/UI: designs screens and flows inside the Design System
+architect	Architect	Architecture: assesses impact on backend, frontend and data
