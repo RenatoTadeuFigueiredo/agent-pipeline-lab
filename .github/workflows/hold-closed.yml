@@ -1,0 +1,53 @@
+name: Hold closed
+
+# When a hold issue is closed, wake the waiting agent up in its Slack thread.
+# The thread and the agent come from the "pipeline-route" comment the agent's gateway left
+# on the issue. Only the assigned owner can release a hold.
+
+on:
+  issues:
+    types: [closed]
+
+permissions:
+  issues: write
+
+jobs:
+  notify:
+    if: contains(github.event.issue.labels.*.name, 'hold')
+    runs-on: ubuntu-latest
+    steps:
+      - name: Notify the agent in Slack
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          REPO: ${{ github.repository }}
+          ISSUE: ${{ github.event.issue.number }}
+          ISSUE_URL: ${{ github.event.issue.html_url }}
+          REASON: ${{ github.event.issue.state_reason }}
+          CLOSER: ${{ github.event.sender.login }}
+          ASSIGNEES: ${{ toJson(github.event.issue.assignees.*.login) }}
+        run: |
+          set -euo pipefail
+          # Only route comments written by people with write access count.
+          route="$(gh api "repos/$REPO/issues/$ISSUE/comments" --paginate \
+            --jq '.[] | select(.author_association == "OWNER" or .author_association == "MEMBER" or .author_association == "COLLABORATOR") | .body' \
+            | grep -o 'pipeline-route [^>]*' | tail -1 || true)"
+          if [ -z "$route" ]; then echo "No pipeline-route comment on this issue; nothing to notify."; exit 0; fi
+          field() { sed -n "s/.*$1=\([A-Za-z0-9.]*\).*/\1/p" <<<"$route"; }
+          channel="$(field channel)"; thread="$(field thread)"; agent="$(field agent)"
+
+          if jq -e --arg u "$CLOSER" 'index($u) != null' <<<"$ASSIGNEES" >/dev/null; then
+            if [ "$REASON" = "not_planned" ]; then decision="REJECTED"; else decision="APPROVED"; fi
+            text="<@$agent> HOLD RESOLVED: *$decision* by $CLOSER. Issue: $ISSUE_URL. Run \`scripts/pipeline hold-result $ISSUE\`, read the comments and continue as the protocol says."
+          else
+            gh issue reopen "$ISSUE" --repo "$REPO" \
+              --comment "Reopened: only the assigned owner can release this hold (closed by @$CLOSER)."
+            text="Hold $ISSUE_URL was closed by $CLOSER, who is not its assigned owner. It was reopened and the baton was *not* released."
+          fi
+
+          payload="$(jq -n --arg c "$channel" --arg t "$thread" --arg x "$text" '{channel:$c, thread_ts:$t, text:$x}')"
+          resp="$(curl -sS -X POST https://slack.com/api/chat.postMessage \
+            -H "Authorization: Bearer $SLACK_BOT_TOKEN" -H 'Content-Type: application/json; charset=utf-8' \
+            --data "$payload")"
+          jq -e '.ok' <<<"$resp" >/dev/null || { echo "Slack refused the message: $(jq -r '.error' <<<"$resp")"; exit 1; }
+          echo "Notified in Slack."
