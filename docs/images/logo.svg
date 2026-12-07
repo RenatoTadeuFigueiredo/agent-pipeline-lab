@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="agent-pipeline-lab">
+  <rect width="140" height="140" rx="30" fill="#14162b"/>
+  <path d="M34 92 L70 48 L106 92" fill="none" stroke="#3b4170" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 92 L70 48" fill="none" stroke="#7c8cff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="34" cy="92" r="13" fill="#7c8cff"/>
+  <circle cx="70" cy="48" r="13" fill="#ffb454"/>
+  <circle cx="106" cy="92" r="13" fill="#14162b" stroke="#5ad1a0" stroke-width="5"/>
+</svg>

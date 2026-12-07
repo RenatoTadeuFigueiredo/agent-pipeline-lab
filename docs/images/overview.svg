@@ -1,0 +1,74 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 400" width="960" role="img" aria-label="A request moves from the requester to the PO, UX and Architect agents; a complex stage waits for a human who closes a GitHub issue">
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#8a91c7"/>
+    </marker>
+    <marker id="h" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#ffb454"/>
+    </marker>
+    <style>
+      text { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+      .t { fill: #f2f3ff; font-size: 17px; font-weight: 600; }
+      .s { fill: #a9aed6; font-size: 13px; }
+      .l { fill: #8a91c7; font-size: 12px; letter-spacing: 1.5px; font-weight: 600; }
+      .k { fill: #ffb454; font-size: 13px; font-weight: 600; }
+    </style>
+  </defs>
+  <rect width="960" height="400" rx="18" fill="#14162b"/>
+
+  <text x="40" y="46" class="l">SLACK THREAD</text>
+  <line x1="40" y1="58" x2="920" y2="58" stroke="#2a2e52" stroke-width="1"/>
+
+  <rect x="40" y="84" width="150" height="72" rx="12" fill="#1e2140" stroke="#3b4170"/>
+  <text x="115" y="116" text-anchor="middle" class="t">Requester</text>
+  <text x="115" y="138" text-anchor="middle" class="s">asks for a feature</text>
+
+  <rect x="250" y="84" width="150" height="72" rx="12" fill="#232a5c" stroke="#7c8cff" stroke-width="1.5"/>
+  <text x="325" y="116" text-anchor="middle" class="t">PO agent</text>
+  <text x="325" y="138" text-anchor="middle" class="s">Gherkin spec</text>
+
+  <rect x="460" y="84" width="150" height="72" rx="12" fill="#232a5c" stroke="#7c8cff" stroke-width="1.5"/>
+  <text x="535" y="116" text-anchor="middle" class="t">UX agent</text>
+  <text x="535" y="138" text-anchor="middle" class="s">screens and copy</text>
+
+  <rect x="670" y="84" width="150" height="72" rx="12" fill="#232a5c" stroke="#7c8cff" stroke-width="1.5"/>
+  <text x="745" y="116" text-anchor="middle" class="t">Architect agent</text>
+  <text x="745" y="138" text-anchor="middle" class="s">design and tasks</text>
+
+  <circle cx="893" cy="120" r="24" fill="#14162b" stroke="#5ad1a0" stroke-width="3"/>
+  <path d="M882 120 l8 8 l14 -16" fill="none" stroke="#5ad1a0" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="893" y="166" text-anchor="middle" class="s">ready for dev</text>
+
+  <line x1="192" y1="120" x2="246" y2="120" stroke="#8a91c7" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="402" y1="120" x2="456" y2="120" stroke="#8a91c7" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="612" y1="120" x2="666" y2="120" stroke="#8a91c7" stroke-width="2" marker-end="url(#a)"/>
+  <line x1="822" y1="120" x2="865" y2="120" stroke="#8a91c7" stroke-width="2" marker-end="url(#a)"/>
+  <text x="429" y="108" text-anchor="middle" class="s">baton</text>
+  <text x="639" y="108" text-anchor="middle" class="s">baton</text>
+
+  <text x="40" y="232" class="l">GITHUB</text>
+  <line x1="40" y1="244" x2="920" y2="244" stroke="#2a2e52" stroke-width="1"/>
+
+  <path d="M505 158 L505 268" fill="none" stroke="#ffb454" stroke-width="2" stroke-dasharray="6 5" marker-end="url(#h)"/>
+  <text x="493" y="200" text-anchor="end" class="k">stage is complex</text>
+  <text x="493" y="218" text-anchor="end" class="s">any agent can open a hold</text>
+
+  <rect x="410" y="272" width="250" height="84" rx="12" fill="#2b2313" stroke="#ffb454" stroke-width="1.5"/>
+  <text x="535" y="304" text-anchor="middle" class="t">Hold issue</text>
+  <text x="535" y="326" text-anchor="middle" class="s">assigned to the responsible human</text>
+  <text x="535" y="344" text-anchor="middle" class="s">closing it is the decision</text>
+
+  <path d="M565 270 L565 162" fill="none" stroke="#ffb454" stroke-width="2" marker-end="url(#h)"/>
+  <text x="577" y="200" class="k">closed as completed</text>
+  <text x="577" y="218" class="s">the agent is woken up in the thread</text>
+
+  <rect x="720" y="272" width="200" height="84" rx="12" fill="#1e2140" stroke="#3b4170"/>
+  <text x="740" y="304" class="t">Closed as not planned</text>
+  <text x="740" y="326" class="s">the demand is rejected</text>
+  <text x="740" y="344" class="s">and its pull request closed</text>
+
+  <rect x="40" y="272" width="310" height="84" rx="12" fill="#1e2140" stroke="#3b4170"/>
+  <text x="60" y="304" class="t">One demand</text>
+  <text x="60" y="326" class="s">one issue · one branch · one draft pull request</text>
+  <text x="60" y="344" class="s">labels show the stage it is in</text>
+</svg>
