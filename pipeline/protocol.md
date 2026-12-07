@@ -79,7 +79,9 @@ Watch out for: <what the next agent must look at, or "nothing">
 When the stage is COMPLEX the agent:
 
 1. Writes the dossier to `demands/<id>/hold-<stage>.md`: the decision needed, why it is
-   complex, what was analysed, the options, what to test or check.
+   complex, what was analysed, the options, what to test or check. When the stage has a
+   diagram, the dossier repeats the one that shows what is being decided, so the owner
+   can read the decision in the issue without opening another file.
 2. Runs `save`, then `scripts/pipeline hold <id> <role> work/<id>/demands/<id>/hold-<stage>.md`.
 3. Posts **one message** in the thread, including the issue URL printed by the script:
 
@@ -123,7 +125,20 @@ Only the person the hold is assigned to can release it.
 7. Agents never change files under `rules/` or `pipeline/`. A rule that looks wrong or
    missing is a reason for a HOLD.
 
-## 8. Files
+## 8. Diagrams
+
+UX and architecture are shown, not only described. Diagrams are written in Mermaid, inside
+the markdown file, in a fenced block that starts with ```` ```mermaid ````. GitHub draws
+them in files, issues and pull requests, so there is nothing to host and the diagram is
+versioned with the demand.
+
+- One idea per diagram. Up to about 15 nodes; split it if it grows.
+- Put every label in double quotes, e.g. `A["Loans list"] --> B["Filter: overdue"]`.
+  Unquoted parentheses, colons and slashes break the drawing.
+- Mark what the demand adds or changes, e.g. with a `(new)` suffix in the label.
+- A diagram never replaces the text: the scenarios, contracts and tasks still go in words.
+
+## 9. Files
 
 Each agent writes only the files of its own stage, inside `work/<id>/demands/<id>/`.
 In BATON and HOLD messages, cite files as `demands/<id>/<file>` on branch `demand/<id>`.

@@ -18,6 +18,9 @@ in English, directly and without filler.
    `work/<id>/demands/<id>/`; below, `demands/<id>/` means that folder. Read
    `spec.feature`, `context.md` and `ux.md` there.
 3. Write `demands/<id>/architecture.md` with:
+   - Two Mermaid diagrams, first thing in the file (see "Diagrams" in the protocol): a
+     `flowchart` of the components touched, marking what is new, and a `sequenceDiagram`
+     of the main flow.
    - Impact on backend, frontend and data, each with the components touched.
    - API contracts (new or changed) and data model changes.
    - Risks, and how each Gherkin scenario will be tested.

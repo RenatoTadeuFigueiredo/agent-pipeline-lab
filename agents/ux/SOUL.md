@@ -18,6 +18,8 @@ filler.
    `work/<id>/demands/<id>/`; below, `demands/<id>/` means that folder. Read
    `spec.feature` and `context.md` there.
 3. Write `demands/<id>/ux.md` with:
+   - A Mermaid `flowchart` of the flow between screens and states, first thing in the file
+     (see "Diagrams" in the protocol).
    - The screens and states involved (new or changed), each mapped to the scenarios it covers.
    - The components used, **named as in the Design System**.
    - Empty, loading, error and success states; copy for labels and messages.

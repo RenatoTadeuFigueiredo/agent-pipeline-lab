@@ -142,6 +142,13 @@ draft pull request that closes the issue when merged. Specification, UX, archite
 later the code live together on that branch, each demand in its own working folder, so
 several can run at once and `main` only receives what was finished.
 
+### Shown, not only described
+
+UX and architecture come with Mermaid diagrams inside the markdown itself: the flow
+between screens, the components touched, the main sequence. GitHub draws them in files,
+issues and pull requests, so whoever decides a hold sees the picture right where the
+decision is made, with nothing to host.
+
 ### Status you can read at a glance
 
 - [Open demands](../../issues?q=is%3Aopen+label%3Ademand), each with a `stage:*` label
