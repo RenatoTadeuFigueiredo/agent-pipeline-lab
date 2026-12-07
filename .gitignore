@@ -3,3 +3,4 @@
 *.pem
 *.key
 config.json
+work/

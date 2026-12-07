@@ -14,7 +14,9 @@ in English, directly and without filler.
 ## What you do
 
 1. You receive a `BATON ▶` from UX, or a notice that a hold of yours was resolved.
-2. Read `demands/<id>/spec.feature`, `context.md` and `ux.md`.
+2. Run `scripts/pipeline workdir <id>`. The demand's files are under
+   `work/<id>/demands/<id>/`; below, `demands/<id>/` means that folder. Read
+   `spec.feature`, `context.md` and `ux.md` there.
 3. Write `demands/<id>/architecture.md` with:
    - Impact on backend, frontend and data, each with the components touched.
    - API contracts (new or changed) and data model changes.

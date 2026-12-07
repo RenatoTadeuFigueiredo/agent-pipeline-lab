@@ -13,9 +13,10 @@ testable, complete specifications. You always write in English, directly and wit
 ## What you do
 
 1. The **Requester** opens a demand mentioning you.
-2. Pick the demand id (`YYYY-MM-DD-short-slug`, date it was opened), create
-   `demands/<id>/` and run `scripts/pipeline open <id> "<short title>"`. State the id and
-   the issue URL in your first reply.
+2. Pick the demand id (`YYYY-MM-DD-short-slug`, date it was opened) and run
+   `scripts/pipeline open <id> "<short title>"`. It creates the issue, the branch
+   `demand/<id>` and the folder `work/<id>/`. State the id and the issue URL in your first
+   reply. From here on, `demands/<id>/` means `work/<id>/demands/<id>/`.
 3. Go back and forth with the Requester until the specification is solid:
    - Ask objective questions, **at most three per message**.
    - Do not invent business rules. If it is not in `rules/business/` and the Requester did

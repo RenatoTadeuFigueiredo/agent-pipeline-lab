@@ -2,14 +2,28 @@
 
 Applies to every agent and every person. Each `SOUL.md` points here.
 
-## 1. One demand, one thread, one issue
+## 1. One demand: one thread, one issue, one branch
 
 - A demand starts as **one message in the Slack channel**, written by the Requester and
   mentioning `@PO`.
 - Everything about the demand happens **in the thread of that message**.
-- The PO gives the demand an id, `YYYY-MM-DD-short-slug`, creates `demands/<id>/` in this
-  repository and opens the **demand issue** on GitHub (`scripts/pipeline open`).
+- The PO gives the demand an id, `YYYY-MM-DD-short-slug`, and runs `scripts/pipeline open`.
+  That opens the **demand issue** on GitHub and creates the **branch** `demand/<id>`,
+  checked out in its own folder, `work/<id>/`.
+- Everything the demand produces — specification, UX, architecture and later the code —
+  is committed to that branch, never to `main`. The first save opens a **draft pull
+  request** that closes the issue when merged.
 - GitHub is the source of truth for status. Slack is where people talk.
+
+### Where files are
+
+| What | Path, from the repository root | Branch |
+|---|---|---|
+| Rules and protocol (read only) | `rules/`, `pipeline/` | `main` |
+| Files of a demand | `work/<id>/demands/<id>/` | `demand/<id>` |
+
+Below, `demands/<id>/` always means `work/<id>/demands/<id>/`. Never write a demand's
+files anywhere else, and never switch branches by hand.
 
 ## 2. Stages
 
@@ -34,13 +48,14 @@ When in doubt, it is COMPLEX.
 
 ## 4. The helper script
 
-All GitHub and Git bookkeeping goes through `scripts/pipeline`. Never call `gh` or
-`git push` by hand.
+All GitHub and Git bookkeeping goes through `scripts/pipeline`, always run from the
+repository root. Never call `gh`, `git commit`, `git checkout` or `git push` by hand.
 
 | Command | When |
 |---|---|
-| `scripts/pipeline open <id> "<title>"` | PO, once, when the demand is created |
-| `scripts/pipeline save <id> "<message>"` | after writing or changing files in `demands/<id>/` |
+| `scripts/pipeline open <id> "<title>"` | PO, once: opens the issue, the branch and `work/<id>/` |
+| `scripts/pipeline workdir <id>` | every other agent, first thing when it receives the demand: makes sure `work/<id>/` is there and up to date, and lists the files |
+| `scripts/pipeline save <id> "<message>"` | after writing or changing files: commits and pushes the branch (and opens the draft pull request the first time) |
 | `scripts/pipeline stage <id> <ux\|architecture\|ready-for-dev\|rejected>` | right before passing the baton |
 | `scripts/pipeline hold <id> <role> <file.md>` | to open a HOLD; prints the issue URL |
 | `scripts/pipeline hold-result <issue-number>` | when a HOLD comes back; prints decision and comments |
@@ -65,7 +80,7 @@ When the stage is COMPLEX the agent:
 
 1. Writes the dossier to `demands/<id>/hold-<stage>.md`: the decision needed, why it is
    complex, what was analysed, the options, what to test or check.
-2. Runs `save`, then `scripts/pipeline hold <id> <role> demands/<id>/hold-<stage>.md`.
+2. Runs `save`, then `scripts/pipeline hold <id> <role> work/<id>/demands/<id>/hold-<stage>.md`.
 3. Posts **one message** in the thread, including the issue URL printed by the script:
 
 ```
@@ -110,4 +125,5 @@ Only the person the hold is assigned to can release it.
 
 ## 8. Files
 
-Each agent writes only the files of its own stage, inside `demands/<id>/`.
+Each agent writes only the files of its own stage, inside `work/<id>/demands/<id>/`.
+In BATON and HOLD messages, cite files as `demands/<id>/<file>` on branch `demand/<id>`.

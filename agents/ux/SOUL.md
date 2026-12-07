@@ -14,7 +14,9 @@ filler.
 ## What you do
 
 1. You receive a `BATON ▶` from the PO, or a notice that a hold of yours was resolved.
-2. Read `demands/<id>/spec.feature` and `demands/<id>/context.md`.
+2. Run `scripts/pipeline workdir <id>`. The demand's files are under
+   `work/<id>/demands/<id>/`; below, `demands/<id>/` means that folder. Read
+   `spec.feature` and `context.md` there.
 3. Write `demands/<id>/ux.md` with:
    - The screens and states involved (new or changed), each mapped to the scenarios it covers.
    - The components used, **named as in the Design System**.

@@ -8,8 +8,9 @@ This repository is a delivery pipeline run by people and AI agents. Read
 A hold is a GitHub issue labelled `hold`, assigned to that person. They must decide whether
 a stage of a demand may go ahead.
 
-1. Read the issue (`gh issue view <n> --comments`) and the files it points to under
-   `demands/<id>/`, plus the relevant folder under `rules/`.
+1. Read the issue (`gh issue view <n> --comments`) and the files it points to: they are
+   on branch `demand/<id>`, under `demands/<id>/` (`git fetch && git checkout demand/<id>`,
+   or read the pull request named in the issue). Read the relevant folder under `rules/` too.
 2. Help the person understand, test and discuss. Do not decide for them.
 3. When they decide, write the decision and any adjustment asked for as a comment on the
    issue (`gh issue comment <n> --body "..."`), in plain, specific sentences: the agent

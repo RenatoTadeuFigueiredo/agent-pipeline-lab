@@ -1,8 +1,12 @@
 #!/usr/bin/env bash
 # Pipeline bookkeeping on GitHub and Git. See pipeline/protocol.md, section 4.
+#
+# Every demand lives on its own branch, demand/<id>, checked out in its own folder,
+# work/<id>/, with a draft pull request that closes the demand issue when merged.
 set -euo pipefail
 export PATH="$HOME/.local/bin:$PATH"
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+REPO_DIR="$(git -C "$REPO_DIR" worktree list --porcelain | sed -n '1s/^worktree //p')"   # main checkout, even when called from work/<id>
 cd "$REPO_DIR"
 KEYS="${PIPELINE_KEYS_DIR:-$HOME/lab/pipeline-keys}"
 if [[ -z "${GH_TOKEN:-}" && -f "$KEYS/github.env" ]]; then
@@ -18,6 +22,7 @@ demand_issue() { # prints the number of the demand issue for id $1
   gh issue list --state all --label demand --limit 500 --json number,title \
     --jq "map(select(.title | startswith(\"[demand] $1 \"))) | .[0].number // empty"
 }
+demand_pr() { gh pr list --state all --head "demand/$1" --json number --jq '.[0].number // empty'; }
 ensure_labels() {
   local have; have="$(gh label list --limit 200 --json name --jq '.[].name')"
   mk() { grep -qx "$1" <<<"$have" || gh label create "$1" --color "$2" --description "$3" >/dev/null; }
@@ -27,6 +32,20 @@ ensure_labels() {
   for s in $STAGES; do mk "stage:$s" 0e8a16 "Pipeline stage"; done
   for r in $ROLES; do mk "role:$r" 5319e7 "Human role responsible for the hold"; done
 }
+ensure_workdir() { # makes sure work/<id> is a checkout of demand/<id>; prints nothing
+  local id="$1" dir="work/$1" br="demand/$1"
+  if [[ ! -e "$dir/.git" ]]; then
+    git fetch -q origin
+    if git show-ref -q --verify "refs/remotes/origin/$br"; then
+      git worktree add -q -B "$br" "$dir" "origin/$br"
+    elif git show-ref -q --verify "refs/heads/$br"; then
+      git worktree add -q "$dir" "$br"
+    else
+      git worktree add -q -b "$br" "$dir" origin/main
+    fi
+  fi
+  mkdir -p "$dir/demands/$id"
+}
 
 cmd="${1:-}"; shift || true
 case "$cmd" in
@@ -35,29 +54,47 @@ case "$cmd" in
     n="$(demand_issue "$id")"
     if [[ -z "$n" ]]; then
       ensure_labels
-      mkdir -p "demands/$id"
       url="$(gh issue create --title "[demand] $id — $title" --label demand --label stage:spec \
-        --body "Demand \`$id\`. Artifacts: \`demands/$id/\`. Status is tracked by the \`stage:*\` labels.")"
+        --body "Demand \`$id\`. Everything about it lives on branch \`demand/$id\`, under \`demands/$id/\`. Status is tracked by the \`stage:*\` labels.")"
       echo "demand issue opened: $url"
     else
       echo "demand issue already exists: #$n"
-    fi ;;
+    fi
+    ensure_workdir "$id"
+    echo "branch: demand/$id"
+    echo "write this demand's files under: work/$id/demands/$id/" ;;
+  workdir)
+    need_id "${1:-}"; id="$1"
+    ensure_workdir "$id"
+    git -C "work/$id" pull -q --rebase 2>/dev/null || true
+    echo "branch: demand/$id"
+    echo "read and write this demand's files under: work/$id/demands/$id/"
+    ls "work/$id/demands/$id/" 2>/dev/null | sed 's/^/  /' ;;
   save)
     need_id "${1:-}"; id="$1"; msg="${2:-}"; [[ -n "$msg" ]] || die "usage: pipeline save <id> \"<message>\""
-    [[ -d "demands/$id" ]] || die "demands/$id does not exist"
-    git add "demands/$id"
-    git diff --cached --quiet && { echo "nothing to save"; exit 0; }
-    git commit -q -m "demand($id): $msg"
-    git pull -q --rebase
-    git push -q
-    echo "saved and pushed: $(git log --oneline -1)" ;;
+    [[ -e "work/$id/.git" ]] || die "work/$id does not exist (run: pipeline workdir $id)"
+    n="$(demand_issue "$id")"; [[ -n "$n" ]] || die "no demand issue for $id (run: pipeline open)"
+    ( cd "work/$id"
+      git add -A
+      if git diff --cached --quiet; then echo "nothing new to commit"; else git commit -q -m "demand($id): $msg"; fi
+      git push -q -u origin "demand/$id"
+      echo "saved and pushed to demand/$id: $(git log --oneline -1)" )
+    if [[ -z "$(demand_pr "$id")" ]]; then
+      t="$(gh issue view "$n" --json title --jq .title)"
+      pr="$(gh pr create --draft --base main --head "demand/$id" --title "$t" \
+        --body "Closes #$n. Specification, UX, architecture and code of demand \`$id\`.")"
+      echo "draft pull request opened: $pr"
+    fi ;;
   stage)
     need_id "${1:-}"; id="$1"; st="${2:-}"
     grep -qw -- "$st" <<<"$STAGES" || die "stage must be one of: $STAGES"
     n="$(demand_issue "$id")"; [[ -n "$n" ]] || die "no demand issue for $id (run: pipeline open)"
     rm_args=(); for s in $STAGES; do [[ "$s" != "$st" ]] && rm_args+=(--remove-label "stage:$s"); done
     gh issue edit "$n" --add-label "stage:$st" "${rm_args[@]}" --remove-label waiting-human >/dev/null
-    [[ "$st" == rejected ]] && gh issue close "$n" --reason "not planned" >/dev/null
+    if [[ "$st" == rejected ]]; then
+      gh issue close "$n" --reason "not planned" >/dev/null
+      pr="$(demand_pr "$id")"; [[ -n "$pr" ]] && gh pr close "$pr" --comment "Demand rejected." >/dev/null 2>&1 || true
+    fi
     echo "demand #$n is now at stage:$st" ;;
   hold)
     need_id "${1:-}"; id="$1"; role="${2:-}"; file="${3:-}"
@@ -67,7 +104,9 @@ case "$cmd" in
     ensure_labels
     varname="PIPELINE_OWNER_$(tr 'a-z' 'A-Z' <<<"$role")"
     owner="${!varname:-${PIPELINE_OWNER:-@me}}"
-    { echo "Hold on demand #$n (\`$id\`), role **$role**."; echo
+    pr="$(demand_pr "$id")"
+    { echo "Hold on demand #$n (\`$id\`), role **$role**."
+      echo "Files: branch \`demand/$id\`, folder \`demands/$id/\`${pr:+ — pull request #$pr}."; echo
       echo "**How to decide:** discuss and record the decision in comments, then close this issue."
       echo "Close as *completed* to approve (comments may ask for adjustments). Close as *not planned* to reject."
       echo; echo "---"; echo; cat "$file"; } > "/tmp/hold-$$.md"
